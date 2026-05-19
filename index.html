@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clase: Sistema Cardiovascular - Lic. Alejandra Ortiz</title>
+<style>
+  body { 
+    margin: 0; 
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+    background-color: #f0f4f8; 
+    color: #2b2d42; 
+    overflow: hidden; 
+  }
+  #slideshow { 
+    position: relative; 
+    width: 100vw; 
+    height: 100vh; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+  }
+  .slide { 
+    position: absolute; 
+    width: 96%; 
+    height: 94%; 
+    background-color: #ffffff; 
+    border-radius: 20px; 
+    box-shadow: 0 10px 40px rgba(0,0,0,0.15); 
+    padding: 40px 60px; 
+    box-sizing: border-box; 
+    opacity: 0; 
+    transition: opacity 0.4s ease-in-out; 
+    display: none; 
+    flex-direction: column; 
+    justify-content: center; 
+    align-items: center; 
+    text-align: center; 
+  }
+  .slide.active { 
+    opacity: 1; 
+    display: flex; 
+    z-index: 10; 
+  }
+
+  h1 { color: #1d3557; font-size: 4.5rem; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 2px;}
+  h2 { color: #e63946; font-size: 3.8rem; margin-bottom: 30px; border-bottom: 5px solid #e63946; padding-bottom: 10px;}
+  h3 { color: #023e8a; font-size: 3rem; margin-bottom: 20px;}
+  p, li { font-size: 2.4rem; line-height: 1.5; color: #333333; text-align: left; }
+  ul, ol { max-width: 90%; margin: 0 auto; text-align: left; }
+  li { margin-bottom: 15px; }
+
+  .highlight { color: #d62828; font-weight: bold; } 
+  .blue { color: #0077b6; font-weight: bold;} 
+  .red { color: #d62828; font-weight: bold;} 
+  .green { color: #2a9d8f; font-weight: bold;} 
+
+  img { max-width: 90%; max-height: 48vh; border-radius: 15px; margin-top: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.2); object-fit: contain; cursor: zoom-in; transition: transform 0.3s ease; }
+
+  /* Modal para imágenes a pantalla completa */
+  .modal {
+    display: none; 
+    position: fixed; 
+    z-index: 9999; 
+    left: 0;
+    top: 0;
+    width: 100%; 
+    height: 100%; 
+    overflow: auto; 
+    background-color: rgba(0,0,0,0.9); 
+    justify-content: center;
+    align-items: center;
+    cursor: zoom-out;
+  }
+  .modal-content {
+    margin: auto;
+    display: block;
+    max-width: 95%;
+    max-height: 95vh;
+    animation-name: zoom;
+    animation-duration: 0.3s;
+    object-fit: contain;
+    background: none;
+    box-shadow: none;
+    border-radius: 0;
+    margin-top: 0;
+  }
+  @keyframes zoom {
+    from {transform:scale(0)} 
+    to {transform:scale(1)}
+  }
+
+  .controls-hint { position: fixed; bottom: 10px; width: 100%; text-align: center; z-index: 100; color: #8d99ae; font-size: 1.2rem; pointer-events: none;}
+  .slide-number { position: absolute; bottom: 30px; right: 40px; font-size: 2rem; color: #8d99ae; font-weight: bold;}
+
+  .taller { border: 8px dashed #fca311; background-color: #fffdf7; }
+  .receso { background-color: #fca311; color: #ffffff; border: none;}
+  .receso h1 { color: #ffffff; font-size: 6.5rem; }
+  .receso p { color: #ffffff; text-align: center; }
+
+  .flex-row { display: flex; width: 100%; justify-content: space-around; align-items: center; gap: 40px;}
+  .flex-col { flex: 1; }
+
+  .flip-card {
+    background-color: transparent;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .flip-card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s;
+    transform-style: preserve-3d;
+  }
+  .flip-card.flipped .flip-card-inner {
+    transform: rotateY(180deg);
+  }
+  .flip-card-front, .flip-card-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    border-radius: 20px;
+    padding: 20px;
+    box-sizing: border-box;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+  }
+  .flip-card-front { background-color: #e2e8f0; color: #1d3557; border: 3px dashed #a0aec0; }
+  .flip-card-front h3 { font-size: 2.2rem; margin:0; }
+  .flip-card-back { background-color: #1d3557; color: white; transform: rotateY(180deg); border: 3px solid #1d3557; }
+  .flip-card-back p, .flip-card-back h3 { color: white; text-align: center; }
+
+  .mini-flip-container { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; width: 100%; }
+  .mini-flip-card { width: 30%; height: 250px; }
+
+  /* Estilos específicos para la anatomía interactiva */
+  .interactive-anatomy-container {
+    position: relative;
+    width: 80%;
+    max-width: 800px;
+    height: 60vh;
+    margin: 0 auto;
+  }
+  .interactive-anatomy-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    cursor: default; /* No hacer zoom en esta */
+    box-shadow: none;
+  }
+
+  .anatomy-label {
+    position: absolute;
+    background-color: #ffffff;
+    border: 3px solid #1d3557;
+    border-radius: 10px;
+    padding: 8px 15px;
+    font-size: 1.6rem;
+    font-weight: bold;
+    color: transparent; /* Texto invisible inicialmente */
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    transition: all 0.3s;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 150px;
+    height: 40px;
+  }
+
+  .anatomy-label::after {
+    content: "?"; /* Mostrar signo de interrogación al inicio */
+    color: #1d3557;
+    position: absolute;
+  }
+
+  .anatomy-label.revealed {
+    color: #1d3557; /* Mostrar el texto real */
+    background-color: #e2e8f0;
+  }
+
+  .anatomy-label.revealed::after {
+    display: none; /* Ocultar el signo de interrogación */
+  }
+
+  /* Posicionamiento aproximado sobre el corazón en corte frontal */
+  .label-aorta { top: 5%; left: 40%; }
+  .label-cava { top: 20%; left: 10%; }
+  .label-pulmonar { top: 25%; left: 65%; }
+  .label-ad { top: 40%; left: 15%; }
+  .label-ai { top: 40%; left: 70%; }
+  .label-tricuspide { top: 55%; left: 30%; }
+  .label-mitral { top: 55%; left: 60%; }
+  .label-vd { top: 75%; left: 30%; }
+  .label-vi { top: 75%; left: 65%; }
+
+
+
+  :root{
+    --pad-x: clamp(16px, 3vw, 60px);
+    --pad-y: clamp(18px, 3vh, 40px);
+    --h1-size: clamp(2rem, 6vw, 4.5rem);
+    --h2-size: clamp(1.55rem, 5vw, 3.8rem);
+    --h3-size: clamp(1.25rem, 4vw, 3rem);
+    --text-size: clamp(1rem, 2.2vw, 2.4rem);
+    --text-small: clamp(0.95rem, 1.8vw, 2rem);
+    --slide-radius: clamp(12px, 2vw, 20px);
+    --shadow-main: 0 10px 40px rgba(0,0,0,0.15);
+  }
+
+  html, body { width: 100%; height: 100%; }
+  body { overflow: hidden; }
+  .slide {
+    width: min(96vw, 1400px);
+    height: min(94vh, 900px);
+    padding: var(--pad-y) var(--pad-x);
+    border-radius: var(--slide-radius);
+    overflow: hidden;
+  }
+  h1 { font-size: var(--h1-size); }
+  h2 { font-size: var(--h2-size); }
+  h3 { font-size: var(--h3-size); }
+  p, li { font-size: var(--text-size); }
+  .controls-hint { font-size: clamp(0.8rem, 1.5vw, 1.2rem); padding: 0 12px; }
+  .slide-number { font-size: clamp(0.9rem, 1.6vw, 2rem); right: clamp(16px, 3vw, 40px); bottom: clamp(12px, 2vh, 30px); }
+  img { max-width: 100%; max-height: 44vh; }
+  .flex-row { gap: clamp(16px, 3vw, 40px); flex-wrap: wrap; }
+  .flex-col { min-width: 0; }
+  .mini-flip-card { width: min(31%, 320px); }
+  .flip-card-front h3 { font-size: clamp(1rem, 2vw, 2.2rem); }
+  .interactive-anatomy-container { width: min(92%, 900px); height: min(60vh, 560px); }
+  .anatomy-label {
+    font-size: clamp(0.72rem, 1.4vw, 1.6rem);
+    min-width: clamp(92px, 11vw, 150px);
+    height: clamp(28px, 4vw, 40px);
+    padding: clamp(3px, 0.8vw, 8px) clamp(6px, 1.2vw, 15px);
+    border-width: 2px;
+  }
+  .modal-content { max-width: 96vw; max-height: 92vh; }
+
+  @media (max-width: 980px) {
+    body { overflow: hidden; }
+    .slide {
+      width: 100vw;
+      height: 100vh;
+      border-radius: 0;
+      box-shadow: none;
+      padding: max(env(safe-area-inset-top), 14px) 18px max(env(safe-area-inset-bottom), 18px) 18px;
+      justify-content: flex-start;
+    }
+    h1, h2, h3, p { text-align: center !important; }
+    h2 { margin-bottom: 18px; border-bottom-width: 3px; }
+    p, li { line-height: 1.35; }
+    ul, ol { max-width: 100%; padding-left: 1.2em; }
+    li { margin-bottom: 8px; }
+    img { max-height: 34vh; margin-top: 12px; }
+    .receso h1 { font-size: clamp(2.4rem, 9vw, 4rem); }
+    .flex-row {
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: center;
+      gap: 14px;
+    }
+    .mini-flip-container { gap: 12px; }
+    .mini-flip-card {
+      width: 100%;
+      max-width: 100%;
+      height: 170px;
+    }
+    .flip-card { width: 100% !important; height: 180px !important; }
+    .flip-card-front, .flip-card-back { padding: 14px; }
+    .interactive-anatomy-container {
+      width: 100%;
+      height: min(54vh, 430px);
+      margin-top: 4px;
+    }
+    .anatomy-label {
+      min-width: auto;
+      width: clamp(58px, 18vw, 100px);
+      height: clamp(22px, 5vw, 32px);
+      font-size: clamp(0.52rem, 1.7vw, 0.78rem);
+      padding: 2px 4px;
+      border-radius: 7px;
+    }
+    .controls-hint {
+      bottom: 6px;
+      font-size: 0.76rem;
+      line-height: 1.2;
+    }
+    .slide-number {
+      right: 12px;
+      bottom: 10px;
+      background: rgba(255,255,255,0.92);
+      padding: 3px 8px;
+      border-radius: 999px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+  }
+
+  @media (max-width: 640px) {
+    body { background: #ffffff; }
+    .slide { padding: max(env(safe-area-inset-top), 12px) 14px max(env(safe-area-inset-bottom), 18px) 14px; }
+    h1 { letter-spacing: 0.5px; }
+    h2 { padding-bottom: 6px; }
+    p, li { font-size: clamp(0.95rem, 3.8vw, 1.12rem); }
+    h3 { font-size: clamp(1.05rem, 4.6vw, 1.4rem); }
+    img { max-height: 30vh; }
+    .controls-hint { display: none; }
+    .label-aorta { top: 6%; left: 41%; }
+    .label-cava { top: 20%; left: 3%; }
+    .label-pulmonar { top: 24%; left: 72%; }
+    .label-ad { top: 40%; left: 6%; }
+    .label-ai { top: 40%; left: 72%; }
+    .label-tricuspide { top: 57%; left: 24%; }
+    .label-mitral { top: 57%; left: 58%; }
+    .label-vd { top: 78%; left: 24%; }
+    .label-vi { top: 78%; left: 60%; }
+  }
+
+  @media (orientation: portrait) and (max-width: 980px) {
+    .slide { justify-content: flex-start; }
+    #slideshow { align-items: stretch; }
+  }
+
+
+
+
+  .mobile-nav {
+    display: none;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: max(env(safe-area-inset-bottom), 10px);
+    z-index: 1000;
+    justify-content: center;
+    gap: 14px;
+    padding: 0 14px;
+    pointer-events: none;
+  }
+  .mobile-nav button {
+    pointer-events: auto;
+    border: none;
+    border-radius: 999px;
+    padding: 12px 18px;
+    min-width: 120px;
+    background: #1d3557;
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 700;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.22);
+  }
+  .mobile-nav button:active {
+    transform: scale(0.97);
+  }
+
+  @media (max-width: 980px) {
+    .mobile-nav {
+      display: flex;
+    }
+    .slide {
+      padding-bottom: max(env(safe-area-inset-bottom), 74px);
+    }
+    .controls-hint {
+      display: none;
+    }
+  }
+
+  @media (orientation: portrait) and (max-width: 980px) {
+    .mobile-nav button {
+      min-width: 132px;
+      padding: 13px 18px;
+      font-size: 1rem;
+    }
+    img {
+      max-height: 27vh;
+    }
+    .interactive-anatomy-container {
+      height: min(48vh, 390px);
+    }
+  }
+
+</style>
+</head>
+<body>
+<div id="slideshow">
+
+  <div class="slide active">
+    <h1>Sistema Cardiovascular</h1><h3>Urgencias y Emergencias Prehospitalarias</h3><p style='text-align:center; font-size: 2.8rem; color:#023e8a; margin-top:50px;'><b>Docente:</b> Lic. Alejandra Ortiz</p>
+    <div class="slide-number">1 / 43</div>
+  </div>
+
+  <div class="slide">
+    <h2>Objetivos de la Clase</h2><ul><li>Comprender la anatomía y fisiología del corazón.</li><li>Identificar el recorrido de la sangre (circulación doble).</li><li>Actualización AHA 2025 en Tensión Arterial y Ritmos de Paro.</li><li>Aplicar técnicas de auscultación y control de signos vitales.</li></ul>
+    <div class="slide-number">2 / 43</div>
+  </div>
+
+  <div class="slide taller">
+    <h2>Caso Inicial (Prehospitalario)</h2><div class='flex-row'><div class='flex-col'><p>Paciente masculino de 55 años. Refiere <b>dolor opresivo en el pecho</b> que irradia al brazo izquierdo. Presenta diaforesis (sudoración fría) y palidez.</p><p style='font-size:3rem; margin-top:30px; text-align:center;'><span class='highlight'>Pulso débil y rápido. PA: 90/60 mmHg.</span></p></div></div>
+    <div class="slide-number">3 / 43</div>
+  </div>
+
+  <div class="slide">
+    <h2>¿Qué Evaluamos Primero?</h2><ul><li><b>A</b> - Vía aérea.</li><li><b>B</b> - Ventilación.</li><li><b>C</b> - <span class='highlight'>Circulación</span> (nuestro enfoque de hoy).</li></ul><p>Para entender qué le pasa al paciente, debemos conocer la bomba que falla: <b>El Corazón</b>.</p>
+    <div class="slide-number">4 / 43</div>
+  </div>
+
+  <div class="slide">
+    <h2>¿Qué tanto sabemos? (Diagnóstico Visual)</h2><p style='text-align:center;'>Observa la siguiente imagen. ¿Qué estructuras logras identificar antes de empezar?</p><img src='img_01_corazon_mudo.png' class='zoomable' alt='Corazón sin nombres'>
+    <div class="slide-number">5 / 43</div>
+  </div>
+
+  <div class="slide taller">
+    <h2>Juego Anatómico: Identifica la Estructura</h2><p style='font-size: 2rem; margin-top: -10px;'>Haz clic en las etiquetas para revelar sus nombres.</p><div class='interactive-anatomy-container'><img src='img_interactiva_corazon.png' alt='Corazón corte frontal'><div class='anatomy-label label-aorta' onclick='revealLabel(this)'>Aorta</div><div class='anatomy-label label-cava' onclick='revealLabel(this)'>Vena Cava</div><div class='anatomy-label label-pulmonar' onclick='revealLabel(this)'>Art. Pulmonar</div><div class='anatomy-label label-ad' onclick='revealLabel(this)'>Aurícula Der.</div><div class='anatomy-label label-ai' onclick='revealLabel(this)'>Aurícula Izq.</div><div class='anatomy-label label-tricuspide' onclick='revealLabel(this)'>Válv. Tricúspide</div><div class='anatomy-label label-mitral' onclick='revealLabel(this)'>Válv. Mitral</div><div class='anatomy-label label-vd' onclick='revealLabel(this)'>Ventrículo Der.</div><div class='anatomy-label label-vi' onclick='revealLabel(this)'>Ventrículo Izq.</div></div>
+    <div class="slide-number">6 / 43</div>
+  </div>
+
+  <div class="slide">
+    <h2>Localización del Corazón</h2><div class='flex-row'><div class='flex-col'><ul><li>Se ubica en el <b>Mediastino medio</b>.</li><li>Descansa sobre el diafragma.</li><li>Flanqueado por los pulmones.</li><li>2/3 de su masa se sitúan a la izquierda de la línea media.</li></ul></div><div class='flex-col'><img src='img_02_localizacion.png' class='zoomable' alt='Ubicación en Mediastino' style='max-height: 40vh;'></div></div>
+    <div class="slide-number">7 / 43</div>
+  </div>
+
+  <div class="slide">
+    <h2>Estructura: Las Capas</h2><div class='flex-row'><div class='flex-col'><ul><li><b>Endocardio:</b> Capa interna, lisa, reviste cavidades.</li><li><b>Miocardio:</b> Músculo cardíaco (bombeo).</li><li><b>Pericardio:</b> Saco de doble capa que lo envuelve.</li></ul></div><div class='flex-col'><img src='img_03_capas.png' class='zoomable' alt='Capas del Corazón' style='max-height: 40vh;'></div></div>
+    <div class="slide-number">8 / 43</div>
+  </div>
+
+  <div class="slide taller">
+    <h2>Aplicación: El Pericardio en Trauma</h2><p>Si hay un traumatismo cerrado de tórax y sangrado hacia el pericardio, se genera un <span class='highlight'>Taponamiento Cardíaco</span>.</p><p>El corazón no puede expandirse para llenarse. Resultado: el pulso cae dramáticamente. ¡Urgencia absoluta!</p>
+    <div class="slide-number">9 / 43</div>
+  </div>
+
+  <div class="slide">
+    <h2>Cavidades Cardíacas</h2><div class='flex-row'><div class='flex-col'><ul><li><b>Aurículas (2):</b> Cavidades superiores receptoras.</li><li><b>Ventrículos (2):</b> Cavidades inferiores de bombeo.</li></ul></div><div class='flex-col'><img src='img_04_cavidades.png' class='zoomable' alt='Aurículas y Ventrículos' style='max-height: 40vh;'></div></div>
+    <div class="slide-number">10 / 43</div>
+  </div>
+
+  <div class="slide">
+    <h2>Válvulas Cardíacas</h2><p>Garantizan el flujo unidireccional (evitan el retroceso).</p><ul><li><b>Auriculoventriculares:</b> Tricúspide (derecha) y Mitral/Bicúspide (izquierda).</li><li><b>Semilunares:</b> Pulmonar (derecha) y Aórtica (izquierda).</li></ul>
+    <div class="slide-number">11 / 43</div>
+  </div>
+
+  <div class="slide">
+    <h2>Arterias Coronarias</h2><ul><li>El corazón bombea sangre para todo el cuerpo, pero él mismo necesita su propio suministro.</li><li>Las <b>Arterias Coronarias</b> nacen de la base de la aorta.</li><li>Se llenan de sangre durante la <b>diástole</b> (relajación).</li></ul>
+    <div class="slide-number">12 / 43</div>
+  </div>
+
+  <div class="slide taller">
+    <h2>Aplicación: Infarto Agudo de Miocardio</h2><p>Si una arteria coronaria se obstruye (por un trombo o placa de colesterol), una parte del miocardio se queda sin oxígeno y comienza a morir.</p><p>Esto es lo que causaba el dolor opresivo y la falla de bomba en nuestro <b>paciente del caso inicial</b>.</p>
+    <div class="slide-number">13 / 43</div>
+  </div>
+
+  <div class="slide">
+    <h2>Circulación Doble</h2><img src='img_05_circulacion.png' class='zoomable' alt='Circulación Mayor y Menor'>
+    <div class="slide-number">14 / 43</div>
+  </div>
+
+  <div class="slide taller">
+    <h2>Pregunta Rápida</h2><p style='font-size: 3.5rem; text-align: center; margin-top: 60px;'>¿Es cierto que TODAS las arterias llevan sangre roja (oxigenada) y TODAS las venas llevan sangre azul (desoxigenada)?</p><p style='text-align:center; color:#8d99ae; margin-top: 40px; font-size:2rem;'><i>(Piénsalo un momento... la respuesta en la siguiente diapositiva)</i></p>
+    <div class="slide-number">15 / 43</div>
+  </div>
+
+  <div class="slide">
+    <h2>Respuesta: ¡FALSO!</h2><p style='font-size: 3rem;'><span class='highlight'>Las arterias pulmonares</span> llevan sangre desoxigenada y <span class='highlight'>las venas pulmonares</span> llevan sangre oxigenada.</p><p style='font-size: 2.8rem; margin-top: 40px; background-color:#e2e8f0; padding:20px; border-radius:15px;'><b>La regla de oro es:</b><br><br>👉 <b>Arteria</b> = Vaso que <b>sale</b> del corazón.<br>👉 <b>Vena</b> = Vaso que <b>entra</b> al corazón.</p>
+    <div class="slide-number">16 / 43</div>
+  </div>
+
+  <div class="slide">
+    <h2>El Latido y Ciclo Cardíaco</h2><ul><li>Es el ciclo de contracción y relajación.</li><li><b>Sístole:</b> Contracción y vaciado (bombeo).</li><li><b>Diástole:</b> Relajación y llenado.</li><li>El sistema de conducción eléctrico (Nódulo Sinusal) es el marcapasos que dicta el ritmo.</li></ul>
+    <div class="slide-number">17 / 43</div>
+  </div>
+
+  <div class="slide">
+    <h2>Frecuencia Cardíaca (2025)</h2><ul><li><b>Adulto Normal (reposo):</b> 60 a 100 latidos por minuto (lpm).</li><li><b>Bradicardia:</b> < 60 lpm.</li><li><b>Taquicardia:</b> > 100 lpm (¡Rápido, pero agota la bomba!).</li></ul>
+    <div class="slide-number">18 / 43</div>
+  </div>
+
+  <div class="slide">
+    <h2>Puntos para Tomar el Pulso</h2><ul><li><b>Radial:</b> En la muñeca. Se pierde si la PA Sistólica baja de 80.</li><li><b>Carotídeo:</b> En el cuello. El último en desaparecer (se pierde si PAS < 60). Fundamental en el paro.</li><li><b>Braquial:</b> Útil en bebés y niños pequeños.</li><li><b>Femoral:</b> En la ingle.</li></ul>
+    <div class="slide-number">19 / 43</div>
+  </div>
+
+  <div class="slide taller">
+    <h2>Taller 1: Pulso Express</h2><p><b>Instrucciones en parejas:</b></p><ol><li>Encuentren su pulso radial y carotídeo alternadamente.</li><li>Cuéntenlo durante 30 segundos y multipliquen por 2.</li><li>Hagan 15 sentadillas o marcha rápida en el lugar.</li><li>Vuelvan a contar inmediatamente. ¡Analicemos el cambio!</li></ol>
+    <div class="slide-number">20 / 43</div>
+  </div>
+
+  <div class="slide taller">
+    <h2>Juego 1: La Ruta de la Sangre</h2><p>Ordenemos el viaje de un glóbulo rojo desoxigenado que llega de la cabeza:</p><p style='font-size:3.2rem; line-height: 1.8; text-align:center; margin-top: 50px;'>Vena Cava Sup. <span class='highlight'>→</span> <b>?</b> <span class='highlight'>→</span> <b>?</b> <span class='highlight'>→</span> Arteria Pulmonar <span class='highlight'>→</span> Pulmones <span class='highlight'>→</span> <b>?</b> <span class='highlight'>→</span> <b>?</b> <span class='highlight'>→</span> <b>?</b> <span class='highlight'>→</span> Aorta.</p><p style='text-align:center; color:#8d99ae; margin-top: 40px; font-size:2rem;'><i>(Comenten la ruta... la solución en la siguiente diapositiva)</i></p>
+    <div class="slide-number">21 / 43</div>
+  </div>
+
+  <div class="slide">
+    <h2>Solución de la Ruta</h2><div style='display:flex; justify-content:center; gap:80px; text-align:left; font-size:2.8rem; margin-top:30px;'><ol style='margin:0;'><li>Vena Cava</li><li>Aurícula Derecha</li><li>Ventrículo Derecho</li><li>Arteria Pulmonar</li><li>Pulmones</li></ol><ol start='6' style='margin:0;'><li>Venas Pulmonares</li><li>Aurícula Izquierda</li><li>Ventrículo Izquierdo</li><li>Aorta</li></ol></div>
+    <div class="slide-number">22 / 43</div>
+  </div>
+
+  <div class="slide receso">
+    <h1>☕ RECESO ☕</h1><h3 style='color:#fff; font-size:4rem;'>10 Minutos (19:00 - 19:10 hs)</h3><p style='font-size:3rem;'>Estírense, tomen agua y volvemos con la actualización AHA 2025.</p>
+    <div class="slide-number">23 / 43</div>
+  </div>
+
+  <div class="slide">
+    <h2>Tensión Arterial: Concepto</h2><p>Es la fuerza que ejerce la sangre contra las paredes de las arterias.</p><ul><li><b>Sistólica (Alta):</b> Presión máxima durante la contracción del ventrículo.</li><li><b>Diastólica (Baja):</b> Presión mínima durante la relajación ventricular.</li></ul>
+    <div class="slide-number">24 / 43</div>
+  </div>
+
+  <div class="slide">
+    <h2>Actualización AHA/ACC 2025-2026</h2><p>La nueva guía reemplaza la de 2017 y es estricta con las metas preventivas.</p><ul><li><b>Presión Normal:</b> Menos de 120 / 80 mmHg.</li><li><b>Presión Elevada:</b> 120-129 / < 80 mmHg.</li><li><span class='highlight'>El objetivo general de tratamiento ahora es firme: < 130/80 mmHg.</span></li></ul>
+    <div class="slide-number">25 / 43</div>
+  </div>
+
+  <div class="slide">
+    <h2>Clasificación HTA (Guías 2025)</h2><ul><li><b>Estadio 1:</b> 130-139 Sistólica O 80-89 Diastólica.</li><li><b>Estadio 2:</b> ≥ 140 Sistólica O ≥ 90 Diastólica.</li></ul><p>En el prehospitalario, pacientes en Estadio 2 ya requieren vigilancia estrecha si presentan síntomas asociados.</p>
+    <div class="slide-number">26 / 43</div>
+  </div>
+
+  <div class="slide">
+    <h2>Crisis vs Emergencia Hipertensiva</h2><ul><li><b>Crisis (Urgencia):</b> PA > 180/120 mmHg SIN daño agudo de órgano blanco. <i>(Derivar a consulta, no usar sirenas).</i></li><li><b><span class='highlight'>Emergencia:</span></b> PA > 180/120 mmHg CON daño a órgano blanco (ej. dolor de pecho, déficit neurológico, edema agudo de pulmón). <b>¡Código Rojo!</b></li></ul>
+    <div class="slide-number">27 / 43</div>
+  </div>
+
+  <div class="slide taller">
+    <h2>Taller 2: Toma de TA Manual</h2><p><b>Práctica en tríos (Operador, Paciente, Observador):</b></p><ul><li>Ubicar correctamente el brazalete (2 dedos sobre el pliegue).</li><li>Insuflar palpando el pulso radial hasta que desaparezca.</li><li>Colocar el estetoscopio y desinflar lentamente.</li><li>Anotar primer ruido (Sistólica) y último ruido (Diastólica).</li></ul>
+    <div class="slide-number">28 / 43</div>
+  </div>
+
+  <div class="slide taller">
+    <h2>Juego 2: Semáforo Hemodinámico</h2><p style='text-align:center;'>¿Qué color de traslado le damos a cada paciente? (Verde, Amarillo, Rojo)</p><div class='mini-flip-container'><div class='flip-card mini-flip-card'><div class='flip-card-inner'><div class='flip-card-front'><h3>Caso 1</h3><p>PA 160/95. Sin dolor de pecho.</p></div><div class='flip-card-back' style='background-color:#fca311;'><h3>AMARILLO</h3><p>Crisis/Urgencia.<br>Derivar a consulta.</p></div></div></div><div class='flip-card mini-flip-card'><div class='flip-card-inner'><div class='flip-card-front'><h3>Caso 2</h3><p>PA 190/125. Brazo adormecido.</p></div><div class='flip-card-back' style='background-color:#d62828;'><h3>ROJO</h3><p>Emergencia (Daño órgano blanco).</p></div></div></div><div class='flip-card mini-flip-card'><div class='flip-card-inner'><div class='flip-card-front'><h3>Caso 3</h3><p>PA 115/75. Asintomático.</p></div><div class='flip-card-back' style='background-color:#2a9d8f;'><h3>VERDE</h3><p>Normal.<br>Control de rutina.</p></div></div></div></div>
+    <div class="slide-number">29 / 43</div>
+  </div>
+
+  <div class="slide">
+    <h2>Focos de Auscultación</h2><img src='img_06_focos.png' class='zoomable' alt='Focos de Auscultación'>
+    <div class="slide-number">30 / 43</div>
+  </div>
+
+  <div class="slide taller">
+    <h2>Taller 3: Mapa Corporal de Auscultación</h2><p>Con estetoscopios o marcando con el dedo en el maniquí/compañero, ubiquen los 4 focos:</p><ul><li><b>Aórtico:</b> 2º espacio derecho.</li><li><b>Pulmonar:</b> 2º espacio izquierdo.</li><li><b>Tricuspídeo:</b> 4º espacio izquierdo (borde esternal).</li><li><b>Mitral:</b> 5º espacio izquierdo (línea medioclavicular).</li></ul>
+    <div class="slide-number">31 / 43</div>
+  </div>
+
+  <div class="slide">
+    <h2>Ritmos de Colapso (AHA 2025)</h2><p>Cuando la bomba falla abruptamente, estamos en <b>Paro Cardiorrespiratorio</b>.</p><p>Según las guías AHA 2025, el pilar prehospitalario sigue siendo: <br><span class='highlight'>RCP de alta calidad sin interrupciones + Distinguir rápido si se requiere Desfibrilación.</span></p>
+    <div class="slide-number">32 / 43</div>
+  </div>
+
+  <div class="slide">
+    <h2>Desfibrilables: Fibrilación Ventricular (FV)</h2><ul><li><b>Contexto:</b> Tormenta eléctrica caótica. No hay contracción, solo tiembla como una gelatina.</li><li><b>Reconocimiento:</b> Ondas totalmente irregulares, sin patrón, de diferentes tamaños y formas. Cero pulso.</li><li><b>Acción:</b> ¡Desfibrilar inmediatamente!</li></ul>
+    <div class="slide-number">33 / 43</div>
+  </div>
+
+  <div class="slide">
+    <h2>Imagen: Fibrilación Ventricular (FV)</h2><img src='img_07_fv.png' class='zoomable' alt='Trazado ECG Fibrilación Ventricular' style='max-height: 50vh;'>
+    <div class="slide-number">34 / 43</div>
+  </div>
+
+  <div class="slide">
+    <h2>Desfibrilables: Taquicardia Ventricular Sin Pulso (TVSP)</h2><ul><li><b>Contexto:</b> Los ventrículos laten tan rápido que no tienen tiempo de llenarse de sangre; no hay bombeo efectivo.</li><li><b>Reconocimiento:</b> Ondas anchas, regulares, muy rápidas (parecen montañas simétricas continuas). Cero pulso.</li><li><b>Acción:</b> ¡Desfibrilar inmediatamente!</li></ul>
+    <div class="slide-number">35 / 43</div>
+  </div>
+
+  <div class="slide">
+    <h2>Imagen: Taquicardia Ventricular Sin Pulso (TVSP)</h2><img src='img_08_tvsp.png' class='zoomable' alt='Trazado ECG TVSP' style='max-height: 50vh;'>
+    <div class="slide-number">36 / 43</div>
+  </div>
+
+  <div class="slide">
+    <h2>NO Desfibrilables: Asistolia</h2><ul><li><b>Contexto:</b> Muerte eléctrica del corazón. No hay ningún tipo de actividad celular.</li><li><b>Reconocimiento:</b> Línea casi completamente plana (isoeléctrica).</li><li><b>Acción:</b> NO desfibrilar. Hacer RCP de alta calidad y administrar Adrenalina.</li></ul>
+    <div class="slide-number">37 / 43</div>
+  </div>
+
+  <div class="slide">
+    <h2>Imagen: Asistolia</h2><img src='img_09_asistolia.png' class='zoomable' alt='Trazado ECG Asistolia' style='max-height: 50vh;'>
+    <div class="slide-number">38 / 43</div>
+  </div>
+
+  <div class="slide">
+    <h2>NO Desfibrilables: AESP</h2><ul><li><b>Actividad Eléctrica Sin Pulso (AESP):</b></li><li><b>Contexto:</b> Hay ritmo eléctrico en el monitor, pero el músculo está muy débil para latir o no hay sangre (ej. hemorragia masiva).</li><li><b>Reconocimiento:</b> Ritmo organizado, pero el paciente <b>NO TIENE PULSO</b>.</li><li><b>Acción:</b> NO desfibrilar. RCP y buscar causas reversibles (Las 5 H y 5 T).</li></ul>
+    <div class="slide-number">39 / 43</div>
+  </div>
+
+  <div class="slide">
+    <h2>Imagen: AESP</h2><p style='font-size:2rem; margin-top:0;'><i>Nota: El monitor muestra un ritmo normal (ej. sinusal), pero el paciente no responde y no tiene pulso carotídeo.</i></p><img src='img_10_aesp.png' class='zoomable' alt='Trazado ECG AESP' style='max-height: 45vh;'>
+    <div class="slide-number">40 / 43</div>
+  </div>
+
+  <div class="slide taller">
+    <h2>Juego 3: ¿Se Desfibrila o No?</h2><div style='display:flex; gap:30px; justify-content:center; width:100%; margin-top:20px;'><div class='flip-card' style='width:45%; height:320px;'><div class='flip-card-inner'><div class='flip-card-front'><h3>1. El monitor muestra una línea completamente plana.</h3></div><div class='flip-card-back' style='background-color:#d62828;'><h3>¡NO!</h3><p>Es Asistolia.<br>Continúa RCP de alta calidad.</p></div></div></div><div class='flip-card' style='width:45%; height:320px;'><div class='flip-card-inner'><div class='flip-card-front'><h3>2. Caos de ondas irregulares, paciente sin pulso.</h3></div><div class='flip-card-back' style='background-color:#2a9d8f;'><h3>¡SÍ!</h3><p>Es Fibrilación Ventricular.<br>Prepara la descarga.</p></div></div></div></div>
+    <div class="slide-number">41 / 43</div>
+  </div>
+
+  <div class="slide taller">
+    <h2>Taller Integrador Prehospitalario</h2><p><b>Simulacro:</b> Paciente colapsa súbitamente frente a ti.</p><ol><li>Asegurar la escena.</li><li>Evaluar nivel de respuesta y respiración.</li><li>Chequear pulso carotídeo (máximo 10 seg).</li><li>Activar sistema de emergencia / Pedir DEA.</li><li>Iniciar compresiones (RCP).</li></ol>
+    <div class="slide-number">42 / 43</div>
+  </div>
+
+  <div class="slide">
+    <h2>Conclusión y Cierre</h2><ul><li>El sistema cardiovascular es un circuito cerrado dependiente de una bomba muscular doble.</li><li>Mantenerse actualizados con la AHA (HTA y RCP) salva vidas en la vía pública.</li><li>La clínica manda: evalúen pulso, presión y perfusión rápidamente.</li></ul><p style='text-align:center; color:#e63946; margin-top:50px; font-weight:bold; font-size:4rem;'>¡Gracias por su atención!</p>
+    <div class="slide-number">43 / 43</div>
+  </div>
+
+</div>
+
+<div class="mobile-nav" aria-label="Navegación móvil">
+  <button type="button" onclick="previousSlide()">⟵ Anterior</button>
+  <button type="button" onclick="nextSlide()">Siguiente ⟶</button>
+</div>
+<div class="controls-hint">Usa las flechas ⬅️ ➡️ o barra espaciadora para avanzar. ¡Haz clic en imágenes para ampliar y etiquetas para revelar!</div>
+
+<!-- Elemento Modal para Zoom de Imágenes -->
+<div id="imageModal" class="modal" onclick="closeModal()">
+  <img class="modal-content" id="img01">
+</div>
+
+<script>
+  let currentSlide = 0;
+  const slides = document.querySelectorAll('.slide');
+
+  function showSlide(index) {
+    slides.forEach((slide, i) => {
+      slide.classList.remove('active');
+      if(i === index) slide.classList.add('active');
+    });
+  }
+
+
+
+  function nextSlide() {
+    nextSlide();
+  }
+
+  function previousSlide() {
+    currentSlide = (currentSlide - 1 + slides.length) % slides.length;
+    showSlide(currentSlide);
+  }
+
+  // --- LÓGICA DE TECLADO ---
+  document.addEventListener('keydown', (e) => {
+    // Si el modal de imagen está abierto, no avanzar diapositivas, solo cerrar modal con Escape
+    if (document.getElementById('imageModal').style.display === "flex") {
+      if (e.key === 'Escape') closeModal();
+      return;
+    }
+
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+      nextSlide();
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      previousSlide();
+    }
+  });
+
+  // --- LÓGICA DE CLICS ---
+  document.addEventListener('click', (e) => {
+    // 1. Si hace clic en el modal (fondo o imagen grande), solo cerrarlo.
+    if (e.target.closest('#imageModal')) {
+      return; // El onclick="closeModal()" en el html ya lo maneja
+    }
+
+    // 2. Si hace clic en una imagen zoomable, abrirla en grande.
+    if (e.target.classList.contains('zoomable')) {
+      const modal = document.getElementById("imageModal");
+      const modalImg = document.getElementById("img01");
+      modal.style.display = "flex";
+      modalImg.src = e.target.src;
+      return;
+    }
+
+    // 3. Si hace clic en una etiqueta anatómica, que se revele y NO avance la diapositiva.
+    if (e.target.classList.contains('anatomy-label')) {
+      return; // El onclick="revealLabel(this)" en el html ya lo maneja
+    }
+
+    // 4. Si hace clic en una tarjeta flip, que gire y NO avance.
+    const flipCard = e.target.closest('.flip-card');
+    if (flipCard) {
+      flipCard.classList.toggle('flipped');
+      return; 
+    }
+
+    // 5. Si no tocó nada interactivo, avanzar de diapositiva
+    currentSlide = (currentSlide + 1) % slides.length;
+    showSlide(currentSlide);
+  });
+
+  // Función para cerrar el modal de zoom de imagen
+  function closeModal() {
+    document.getElementById("imageModal").style.display = "none";
+  }
+
+  // Función para revelar las etiquetas del juego anatómico
+  function revealLabel(element) {
+    element.classList.add('revealed');
+  }
+
+
+  // --- SOPORTE TÁCTIL MÓVIL ---
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let touchMoved = false;
+
+  document.addEventListener('touchstart', (e) => {
+    if (!e.touches || !e.touches.length) return;
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+    touchMoved = false;
+  }, {passive: true});
+
+  document.addEventListener('touchmove', (e) => {
+    if (!e.touches || !e.touches.length) return;
+    const dx = Math.abs(e.touches[0].clientX - touchStartX);
+    const dy = Math.abs(e.touches[0].clientY - touchStartY);
+    if (dx > 12 || dy > 12) touchMoved = true;
+  }, {passive: true});
+
+  document.addEventListener('touchend', (e) => {
+    if (document.getElementById('imageModal').style.display === "flex") return;
+    if (!touchMoved || !e.changedTouches || !e.changedTouches.length) return;
+
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      if (dx < 0) {
+        nextSlide();
+      } else {
+        previousSlide();
+      }
+    }
+  }, {passive: true});
+
+  // Ajuste visual inicial según tamaño de pantalla
+  function updateMobileClass() {
+    document.body.classList.toggle('is-mobile', window.innerWidth <= 980);
+  }
+  updateMobileClass();
+  window.addEventListener('resize', updateMobileClass);
+
+</script>
+</body>
+</html>
